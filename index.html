@@ -45,10 +45,30 @@
             width: 100%;
             max-width: 210mm;
             display: flex;
-            justify-content: flex-end;
+            flex-wrap: wrap;
+            justify-content: space-between;
             align-items: center;
             gap: 10px;
             margin-bottom: 12px;
+        }
+
+        .helper-hint {
+            font-size: 12.5px;
+            font-weight: 500;
+            color: #374151;
+            background: #FFFFFF;
+            padding: 7px 12px;
+            border-radius: 6px;
+            border: 1px solid #D1D5DB;
+            flex: 1;
+            min-width: 240px;
+        }
+
+        .action-buttons {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: auto;
         }
 
         .btn {
@@ -60,6 +80,7 @@
             letter-spacing: 0.4px;
             cursor: pointer;
             transition: transform 0.12s ease, opacity 0.15s ease;
+            white-space: nowrap;
         }
 
         .btn:active {
@@ -105,8 +126,8 @@
         }
 
         .corner-logo {
-            width: 96px;
-            height: 84px;
+            width: 88px;
+            height: 78px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -116,8 +137,8 @@
         }
 
         .corner-logo svg {
-            width: 96px;
-            height: 84px;
+            width: 88px;
+            height: 78px;
             display: block;
         }
 
@@ -155,7 +176,7 @@
         }
 
         .header-spacer {
-            width: 96px;
+            width: 88px;
             flex-shrink: 0;
         }
 
@@ -173,7 +194,7 @@
         .upload-card {
             flex: 1;
             min-width: 0;
-            height: 164px;
+            height: 165px;
             border: 1.8px solid var(--border);
             border-radius: 6px;
             background-color: var(--soft-bg);
@@ -188,13 +209,18 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        .upload-card:hover {
+        .upload-card:not(.has-image):hover {
             border-color: var(--brand-red);
             background-color: #FEF2F2;
         }
 
         .upload-card.has-image {
             background-color: #FFFFFF;
+            cursor: grab;
+        }
+
+        .upload-card.has-image.dragging {
+            cursor: grabbing;
         }
 
         .upload-placeholder {
@@ -228,45 +254,121 @@
             font-weight: 500;
         }
 
-        /* Photo fits portrait cleanly */
-        #photoPreview {
+        /* Interactive Image Stage */
+        .image-stage {
+            position: absolute;
+            inset: 0;
             width: 100%;
             height: 100%;
-            object-fit: cover;
-            object-position: center top;
             display: none;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            touch-action: none;
+            background-color: #FFFFFF;
         }
 
-        /* Iqama fits 100% inside box with zero cropping */
-        #iqamaPreview {
+        .upload-card.has-image .image-stage {
+            display: flex;
+        }
+
+        .stage-img {
             width: 100%;
             height: 100%;
+            transform-origin: center center;
+            will-change: transform;
+            pointer-events: none;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+
+        .stage-img.fit-cover {
+            object-fit: cover;
+            object-position: center top;
+        }
+
+        .stage-img.fit-contain {
             object-fit: contain;
             object-position: center center;
             padding: 6px;
-            background-color: #FFFFFF;
-            display: none;
         }
 
-        .remove-btn {
+        /* Floating Image Controls Toolbar (Hidden on Print) */
+        .card-controls {
             position: absolute;
-            top: 6px;
-            right: 6px;
-            width: 24px;
-            height: 24px;
-            border-radius: 50%;
-            background: rgba(17, 24, 39, 0.82);
+            top: 5px;
+            left: 5px;
+            right: 5px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 3px;
+            background: rgba(17, 24, 39, 0.85);
+            backdrop-filter: blur(4px);
+            padding: 4px 5px;
+            border-radius: 5px;
+            z-index: 15;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+        }
+
+        .upload-card.has-image .card-controls {
+            display: flex;
+        }
+
+        .ctrl-btn {
+            background: rgba(255, 255, 255, 0.14);
             color: #FFFFFF;
-            border: none;
-            font-size: 14px;
-            line-height: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 4px;
+            height: 22px;
+            min-width: 22px;
+            padding: 0 5px;
+            font-size: 11px;
+            font-weight: 600;
+            line-height: 20px;
             text-align: center;
             cursor: pointer;
-            display: none;
-            z-index: 5;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s ease;
         }
 
-        .upload-card.has-image .remove-btn {
+        .ctrl-btn:hover {
+            background: rgba(255, 255, 255, 0.28);
+        }
+
+        .ctrl-btn:active {
+            transform: scale(0.95);
+        }
+
+        .ctrl-btn-danger {
+            background: rgba(182, 32, 37, 0.88);
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+
+        .ctrl-btn-danger:hover {
+            background: #DC2626;
+        }
+
+        .card-badge {
+            position: absolute;
+            bottom: 5px;
+            left: 6px;
+            background: rgba(17, 24, 39, 0.72);
+            color: #FFFFFF;
+            font-size: 9.5px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            padding: 2px 6px;
+            border-radius: 3px;
+            pointer-events: none;
+            z-index: 10;
+            display: none;
+        }
+
+        .upload-card.has-image .card-badge {
             display: block;
         }
 
@@ -445,15 +547,17 @@
             transform: translateX(-50%) translateY(0);
         }
 
-        /* Print Rules */
+        /* Strict Print Rules */
         @media print {
             body {
                 background: #FFFFFF !important;
                 padding: 0 !important;
                 margin: 0 !important;
             }
+            .no-print,
             .top-actions,
-            .remove-btn,
+            .card-controls,
+            .card-badge,
             .upload-sub,
             .position-toggle-btn,
             .position-menu,
@@ -474,11 +578,8 @@
                 gap: 16px !important;
             }
             .upload-card {
-                height: 156px !important;
+                height: 152px !important;
                 background-color: #FFFFFF !important;
-            }
-            #iqamaPreview {
-                padding: 5px !important;
             }
             .details-table td {
                 padding: 10px 14px !important;
@@ -493,14 +594,18 @@
             body {
                 padding: 10px;
             }
+            .helper-hint {
+                font-size: 11.5px;
+                padding: 6px 10px;
+            }
             .a4-sheet {
                 height: auto;
                 padding: 16px 14px;
             }
             .corner-logo,
             .corner-logo svg {
-                width: 74px;
-                height: 65px;
+                width: 72px;
+                height: 64px;
             }
             .header-spacer {
                 width: 0;
@@ -521,11 +626,17 @@
                 gap: 10px;
             }
             .upload-card {
-                height: 132px;
+                height: 148px;
             }
             .upload-title {
                 font-size: 11.5px;
                 letter-spacing: 0.8px;
+            }
+            .ctrl-btn {
+                height: 24px;
+                min-width: 24px;
+                padding: 0 5px;
+                font-size: 11px;
             }
             .details-table td {
                 padding: 9px 10px;
@@ -542,18 +653,23 @@
 </head>
 <body>
 
-    <div class="top-actions">
-        <button type="button" class="btn btn-reset" onclick="resetSheet()">Reset</button>
-        <button type="button" class="btn btn-print" onclick="triggerPrint()">Print A4</button>
+    <div class="top-actions no-print">
+        <div class="helper-hint">
+            Tip: Upload Photo &amp; Iqama, then drag to move or use +/- buttons to resize &amp; frame perfectly before printing.
+        </div>
+        <div class="action-buttons">
+            <button type="button" class="btn btn-reset" onclick="resetSheet()">Reset All</button>
+            <button type="button" class="btn btn-print" onclick="triggerPrint()">Print A4</button>
+        </div>
     </div>
 
     <div class="a4-sheet">
         <div>
             <!-- Header -->
             <header class="doc-header">
-                <label class="corner-logo" for="logoInput" title="Meat Port Logo (Click to customize)">
+                <div class="corner-logo" onclick="openFilePicker('logoInput')" title="Meat Port Logo (Click to customize)">
                     <!-- Exact Meat Port Vector Logo -->
-                    <svg id="meatPortSvg" width="96" height="84" viewBox="0 0 320 278" xmlns="http://www.w3.org/2000/svg">
+                    <svg id="meatPortSvg" width="88" height="78" viewBox="0 0 320 278" xmlns="http://www.w3.org/2000/svg">
                         <!-- Top Anchor Ring -->
                         <circle cx="160" cy="30" r="16" fill="none" stroke="#2B2B2B" stroke-width="11"/>
                         <!-- Upper Vertical Anchor Shaft -->
@@ -588,7 +704,7 @@
                     </svg>
                     <img id="logoPreview" alt="Meat Port Logo">
                     <input type="file" id="logoInput" accept="image/*" style="display:none" onchange="handleLogoUpload(this)">
-                </label>
+                </div>
 
                 <div class="title-group">
                     <h1>MEAT PORT</h1>
@@ -601,32 +717,60 @@
             <!-- Left PHOTO & Right IQAMA (Single Line) -->
             <section class="uploads-row">
                 <!-- Left: Personal Photo -->
-                <label class="upload-card" id="photoCard" for="photoInput">
-                    <button type="button" class="remove-btn" onclick="clearUpload('photoCard', 'photoInput', 'photoPreview', 'photoPlaceholder', event)">×</button>
+                <div class="upload-card" id="photoCard" onclick="handleCardClick('photo', event)">
+                    <!-- Floating Image Controls (Hidden on Print) -->
+                    <div class="card-controls no-print" onclick="event.stopPropagation()">
+                        <button type="button" class="ctrl-btn" id="photoFitBtn" onclick="toggleFit('photo')" title="Toggle Fit / Fill">Fill</button>
+                        <button type="button" class="ctrl-btn" onclick="adjustZoom('photo', -0.15)" title="Zoom Out">−</button>
+                        <button type="button" class="ctrl-btn" onclick="adjustZoom('photo', 0.15)" title="Zoom In">+</button>
+                        <button type="button" class="ctrl-btn" onclick="rotateImage('photo')" title="Rotate 90°">↻</button>
+                        <button type="button" class="ctrl-btn" onclick="resetTransform('photo')" title="Reset Position & Zoom">⟲</button>
+                        <button type="button" class="ctrl-btn" onclick="openFilePicker('photoInput')" title="Change Photo">📁</button>
+                        <button type="button" class="ctrl-btn ctrl-btn-danger" onclick="clearCard('photo', event)" title="Remove Photo">×</button>
+                    </div>
+
                     <div class="upload-placeholder" id="photoPlaceholder">
                         <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
                         </svg>
                         <div class="upload-title">PHOTO</div>
-                        <div class="upload-sub">Upload Employee Photo</div>
+                        <div class="upload-sub">Click to Upload Photo</div>
                     </div>
-                    <img id="photoPreview" alt="Employee Photo">
-                    <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handleCardUpload(this, 'photoCard', 'photoPreview', 'photoPlaceholder')">
-                </label>
+
+                    <div class="image-stage" id="photoStage">
+                        <img id="photoPreview" class="stage-img fit-cover" alt="Employee Photo">
+                    </div>
+                    <span class="card-badge no-print" id="photoBadge">PHOTO • 100%</span>
+                    <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handleCardUpload(this, 'photo')">
+                </div>
 
                 <!-- Right: Iqama Copy -->
-                <label class="upload-card" id="iqamaCard" for="iqamaInput">
-                    <button type="button" class="remove-btn" onclick="clearUpload('iqamaCard', 'iqamaInput', 'iqamaPreview', 'iqamaPlaceholder', event)">×</button>
+                <div class="upload-card" id="iqamaCard" onclick="handleCardClick('iqama', event)">
+                    <!-- Floating Image Controls (Hidden on Print) -->
+                    <div class="card-controls no-print" onclick="event.stopPropagation()">
+                        <button type="button" class="ctrl-btn" id="iqamaFitBtn" onclick="toggleFit('iqama')" title="Toggle Fit / Fill">Fit</button>
+                        <button type="button" class="ctrl-btn" onclick="adjustZoom('iqama', -0.15)" title="Zoom Out">−</button>
+                        <button type="button" class="ctrl-btn" onclick="adjustZoom('iqama', 0.15)" title="Zoom In">+</button>
+                        <button type="button" class="ctrl-btn" onclick="rotateImage('iqama')" title="Rotate 90°">↻</button>
+                        <button type="button" class="ctrl-btn" onclick="resetTransform('iqama')" title="Reset Position & Zoom">⟲</button>
+                        <button type="button" class="ctrl-btn" onclick="openFilePicker('iqamaInput')" title="Change Iqama">📁</button>
+                        <button type="button" class="ctrl-btn ctrl-btn-danger" onclick="clearCard('iqama', event)" title="Remove Iqama">×</button>
+                    </div>
+
                     <div class="upload-placeholder" id="iqamaPlaceholder">
                         <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5zm6-10.125a1.875 1.875 0 11-3.75 0 1.875 1.875 0 013.75 0zm1.294 6.336a6.721 6.721 0 01-3.17.789 6.721 6.721 0 01-3.168-.789 3.376 3.376 0 016.338 0z" />
                         </svg>
                         <div class="upload-title">IQAMA</div>
-                        <div class="upload-sub">Upload Iqama Photo</div>
+                        <div class="upload-sub">Click to Upload Iqama</div>
                     </div>
-                    <img id="iqamaPreview" alt="Iqama Copy">
-                    <input type="file" id="iqamaInput" accept="image/*" style="display:none" onchange="handleCardUpload(this, 'iqamaCard', 'iqamaPreview', 'iqamaPlaceholder')">
-                </label>
+
+                    <div class="image-stage" id="iqamaStage">
+                        <img id="iqamaPreview" class="stage-img fit-contain" alt="Iqama Copy">
+                    </div>
+                    <span class="card-badge no-print" id="iqamaBadge">IQAMA • 100%</span>
+                    <input type="file" id="iqamaInput" accept="image/*" style="display:none" onchange="handleCardUpload(this, 'iqama')">
+                </div>
             </section>
 
             <!-- Employee Details (Exact 6 Rows) -->
@@ -652,10 +796,19 @@
                         <td class="field-label">Position :</td>
                         <td class="field-input">
                             <div class="position-wrapper">
-                                <input type="text" id="positionInput" placeholder="Job Position" autocomplete="off" onfocus="openPositionMenu()">
-                                <button type="button" class="position-toggle-btn" onclick="togglePositionMenu(event)">Select ▾</button>
+                                <input type="text" id="positionInput" list="positionOptionsList" placeholder="Job Position" autocomplete="off" onfocus="openPositionMenu()">
+                                <datalist id="positionOptionsList">
+                                    <option value="Cashier"></option>
+                                    <option value="Waiter"></option>
+                                    <option value="Supervisor"></option>
+                                    <option value="Incharge"></option>
+                                    <option value="Chef"></option>
+                                    <option value="Housekeeping"></option>
+                                    <option value="Front Helper"></option>
+                                </datalist>
+                                <button type="button" class="position-toggle-btn no-print" onclick="togglePositionMenu(event)">Select ▾</button>
                             </div>
-                            <div class="position-menu" id="positionMenu">
+                            <div class="position-menu no-print" id="positionMenu">
                                 <div class="position-option" onclick="selectPosition('Cashier')">Cashier</div>
                                 <div class="position-option" onclick="selectPosition('Waiter')">Waiter</div>
                                 <div class="position-option" onclick="selectPosition('Supervisor')">Supervisor</div>
@@ -683,54 +836,254 @@
         </footer>
     </div>
 
-    <div class="print-toast" id="printToast"></div>
+    <div class="print-toast no-print" id="printToast"></div>
 
     <script>
-        function handleCardUpload(input, cardId, imgId, placeholderId) {
-            const file = input.files && input.files[0];
-            if (!file) return;
+        /* Interactive Image State for Photo & Iqama */
+        const cardStates = {
+            photo: {
+                hasImage: false,
+                fit: 'cover',
+                defaultFit: 'cover',
+                tx: 0,
+                ty: 0,
+                scale: 1,
+                deg: 0
+            },
+            iqama: {
+                hasImage: false,
+                fit: 'contain',
+                defaultFit: 'contain',
+                tx: 0,
+                ty: 0,
+                scale: 1,
+                deg: 0
+            }
+        };
 
-            const img = document.getElementById(imgId);
-            const placeholder = document.getElementById(placeholderId);
-            const card = document.getElementById(cardId);
+        /* Reliable File Picker (supports re-selecting same file on desktop & mobile) */
+        function openFilePicker(inputId) {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            input.value = '';
+            input.click();
+        }
 
-            // Immediate preview via FileReader with ObjectURL fallback
-            try {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    img.src = e.target.result;
-                    img.style.display = 'block';
-                    placeholder.style.display = 'none';
-                    card.classList.add('has-image');
-                };
-                reader.onerror = function() {
-                    const objectUrl = URL.createObjectURL(file);
-                    img.src = objectUrl;
-                    img.style.display = 'block';
-                    placeholder.style.display = 'none';
-                    card.classList.add('has-image');
-                };
-                reader.readAsDataURL(file);
-            } catch (err) {
-                const objectUrl = URL.createObjectURL(file);
-                img.src = objectUrl;
-                img.style.display = 'block';
-                placeholder.style.display = 'none';
-                card.classList.add('has-image');
+        function handleCardClick(type, event) {
+            if (event.target.closest('.card-controls')) return;
+            if (!cardStates[type].hasImage) {
+                openFilePicker(type + 'Input');
             }
         }
 
-        function clearUpload(cardId, inputId, imgId, placeholderId, event) {
-            event.preventDefault();
-            event.stopPropagation();
-            const img = document.getElementById(imgId);
-            img.src = '';
-            img.style.display = 'none';
-            document.getElementById(inputId).value = '';
-            document.getElementById(placeholderId).style.display = 'flex';
-            document.getElementById(cardId).classList.remove('has-image');
+        function handleCardUpload(input, type) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+
+            const card = document.getElementById(type + 'Card');
+            const img = document.getElementById(type + 'Preview');
+            const placeholder = document.getElementById(type + 'Placeholder');
+
+            const applyLoadedImage = (src) => {
+                img.src = src;
+                card.classList.add('has-image');
+                placeholder.style.display = 'none';
+                cardStates[type].hasImage = true;
+                resetTransform(type);
+            };
+
+            try {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    applyLoadedImage(e.target.result);
+                };
+                reader.onerror = function() {
+                    applyLoadedImage(URL.createObjectURL(file));
+                };
+                reader.readAsDataURL(file);
+            } catch (err) {
+                applyLoadedImage(URL.createObjectURL(file));
+            }
         }
 
+        function clearCard(type, event) {
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            const card = document.getElementById(type + 'Card');
+            const img = document.getElementById(type + 'Preview');
+            const input = document.getElementById(type + 'Input');
+            const placeholder = document.getElementById(type + 'Placeholder');
+
+            img.src = '';
+            input.value = '';
+            card.classList.remove('has-image');
+            placeholder.style.display = 'flex';
+            cardStates[type].hasImage = false;
+            resetTransform(type);
+        }
+
+        /* Apply CSS Transform 1:1 for Screen & Print */
+        function applyTransform(type) {
+            const state = cardStates[type];
+            const img = document.getElementById(type + 'Preview');
+            const fitBtn = document.getElementById(type + 'FitBtn');
+            const badge = document.getElementById(type + 'Badge');
+
+            img.classList.remove('fit-cover', 'fit-contain');
+            img.classList.add(state.fit === 'cover' ? 'fit-cover' : 'fit-contain');
+
+            img.style.transform = `translate(${state.tx.toFixed(1)}px, ${state.ty.toFixed(1)}px) scale(${state.scale.toFixed(2)}) rotate(${state.deg}deg)`;
+
+            if (fitBtn) {
+                fitBtn.textContent = state.fit === 'cover' ? 'Fill' : 'Fit';
+            }
+            if (badge) {
+                const label = type.toUpperCase();
+                const pct = Math.round(state.scale * 100);
+                badge.textContent = `${label} • ${pct}%`;
+            }
+        }
+
+        function toggleFit(type) {
+            const state = cardStates[type];
+            state.fit = state.fit === 'contain' ? 'cover' : 'contain';
+            state.tx = 0;
+            state.ty = 0;
+            state.scale = 1;
+            applyTransform(type);
+        }
+
+        function adjustZoom(type, delta) {
+            const state = cardStates[type];
+            const nextScale = Math.min(4.0, Math.max(0.4, state.scale + delta));
+            state.scale = Number(nextScale.toFixed(2));
+            applyTransform(type);
+        }
+
+        function rotateImage(type) {
+            const state = cardStates[type];
+            state.deg = (state.deg + 90) % 360;
+            applyTransform(type);
+        }
+
+        function resetTransform(type) {
+            const state = cardStates[type];
+            state.fit = state.defaultFit;
+            state.tx = 0;
+            state.ty = 0;
+            state.scale = 1;
+            state.deg = 0;
+            applyTransform(type);
+        }
+
+        /* Setup Drag/Pan (Mouse + Touch) and Mouse Wheel Zoom */
+        function setupStageInteractions(type) {
+            const stage = document.getElementById(type + 'Stage');
+            const card = document.getElementById(type + 'Card');
+
+            let isDragging = false;
+            let startX = 0;
+            let startY = 0;
+            let initialTx = 0;
+            let initialTy = 0;
+
+            const startDrag = (clientX, clientY) => {
+                if (!cardStates[type].hasImage) return;
+                isDragging = true;
+                card.classList.add('dragging');
+                startX = clientX;
+                startY = clientY;
+                initialTx = cardStates[type].tx;
+                initialTy = cardStates[type].ty;
+            };
+
+            const moveDrag = (clientX, clientY) => {
+                if (!isDragging) return;
+                const dx = clientX - startX;
+                const dy = clientY - startY;
+                cardStates[type].tx = initialTx + dx;
+                cardStates[type].ty = initialTy + dy;
+                applyTransform(type);
+            };
+
+            const endDrag = () => {
+                if (!isDragging) return;
+                isDragging = false;
+                card.classList.remove('dragging');
+            };
+
+            // Mouse events
+            stage.addEventListener('mousedown', (e) => {
+                if (e.button !== 0) return;
+                e.preventDefault();
+                startDrag(e.clientX, e.clientY);
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                moveDrag(e.clientX, e.clientY);
+            });
+
+            window.addEventListener('mouseup', endDrag);
+
+            // Touch events (Single-finger pan & Two-finger pinch zoom)
+            let initialPinchDist = 0;
+            let initialPinchScale = 1;
+
+            const getTouchDist = (t1, t2) => {
+                return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+            };
+
+            stage.addEventListener('touchstart', (e) => {
+                if (!cardStates[type].hasImage) return;
+                if (e.touches.length === 1) {
+                    const t = e.touches[0];
+                    startDrag(t.clientX, t.clientY);
+                } else if (e.touches.length === 2) {
+                    isDragging = false;
+                    card.classList.remove('dragging');
+                    initialPinchDist = getTouchDist(e.touches[0], e.touches[1]);
+                    initialPinchScale = cardStates[type].scale;
+                }
+            }, { passive: false });
+
+            stage.addEventListener('touchmove', (e) => {
+                if (!cardStates[type].hasImage) return;
+                e.preventDefault();
+                if (e.touches.length === 1 && isDragging) {
+                    const t = e.touches[0];
+                    moveDrag(t.clientX, t.clientY);
+                } else if (e.touches.length === 2 && initialPinchDist > 0) {
+                    const dist = getTouchDist(e.touches[0], e.touches[1]);
+                    const ratio = dist / initialPinchDist;
+                    const nextScale = Math.min(4.0, Math.max(0.4, initialPinchScale * ratio));
+                    cardStates[type].scale = Number(nextScale.toFixed(2));
+                    applyTransform(type);
+                }
+            }, { passive: false });
+
+            stage.addEventListener('touchend', (e) => {
+                if (e.touches.length === 0) {
+                    endDrag();
+                    initialPinchDist = 0;
+                }
+            });
+
+            // Wheel zoom on desktop
+            card.addEventListener('wheel', (e) => {
+                if (!cardStates[type].hasImage) return;
+                e.preventDefault();
+                const delta = e.deltaY < 0 ? 0.12 : -0.12;
+                adjustZoom(type, delta);
+            }, { passive: false });
+        }
+
+        setupStageInteractions('photo');
+        setupStageInteractions('iqama');
+
+        /* Custom Logo Upload */
         function handleLogoUpload(input) {
             const file = input.files && input.files[0];
             if (!file) return;
@@ -778,7 +1131,6 @@
             } catch (e) {
                 showToast('Press Ctrl+P (or Share → Print on mobile) to print A4');
             }
-            // Show subtle helper if running inside a sandboxed preview iframe that blocks window.print()
             if (window.self !== window.top) {
                 showToast('If print dialog does not open in preview, press Ctrl+P / Cmd+P or open in browser');
             }
@@ -794,21 +1146,12 @@
             }, 4000);
         }
 
+        /* Reset Everything */
         function resetSheet() {
             document.getElementById('infoForm').reset();
             document.getElementById('positionMenu').classList.remove('open');
-
-            document.getElementById('photoPreview').src = '';
-            document.getElementById('photoPreview').style.display = 'none';
-            document.getElementById('photoInput').value = '';
-            document.getElementById('photoPlaceholder').style.display = 'flex';
-            document.getElementById('photoCard').classList.remove('has-image');
-
-            document.getElementById('iqamaPreview').src = '';
-            document.getElementById('iqamaPreview').style.display = 'none';
-            document.getElementById('iqamaInput').value = '';
-            document.getElementById('iqamaPlaceholder').style.display = 'flex';
-            document.getElementById('iqamaCard').classList.remove('has-image');
+            clearCard('photo');
+            clearCard('iqama');
         }
     </script>
 </body>
